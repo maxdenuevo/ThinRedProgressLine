@@ -6,16 +6,21 @@
 //
 
 import SwiftUI
-import CoreData
 
 @main
 struct ThinRedLineApp: App {
-    let persistenceController = PersistenceController.shared
+    @StateObject private var viewModel = MovieSearchViewModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environmentObject(viewModel)
+                .preferredColorScheme(.dark)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Timers don't fire while suspended; re-check on return.
+            if phase == .active { viewModel.autoEndIfNeeded() }
         }
     }
 }
