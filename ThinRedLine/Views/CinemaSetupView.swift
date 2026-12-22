@@ -12,8 +12,10 @@ import SwiftUI
 
 struct CinemaSetupView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var viewModel: MovieSearchViewModel
+    @AppStorage(LiveActivitySettings.enabledKey) private var liveActivityEnabled = true
 
-    private struct Step: Identifiable {
+    fileprivate struct Step: Identifiable {
         let id = UUID()
         let icon: String
         let title: String
@@ -38,6 +40,23 @@ struct CinemaSetupView: View {
              detail: "The line clears a few minutes after the runtime. You don't have to touch anything when the credits roll."),
     ]
 
+    /// For the phone as the display. Apps can't change the white point or
+    /// color filters, so this sets up the system's own triple-click shortcut.
+    private let noWatchSteps = [
+        Step(icon: "moon.fill",
+             title: "Cinema mode",
+             detail: "During a session, tap Cinema mode: red on black, brightness at its minimum. It restores your brightness when you leave."),
+        Step(icon: "camera.filters",
+             title: "Red color filter",
+             detail: "Settings › Accessibility › Display & Text Size › Color Filters › Color Tint. Pick red and set Intensity and Hue to the max. Then turn Color Filters off again."),
+        Step(icon: "sun.min",
+             title: "Reduce White Point",
+             detail: "Same screen: turn on Reduce White Point and set it high. Turn it off again for now."),
+        Step(icon: "accessibility",
+             title: "Triple-click shortcut",
+             detail: "Settings › Accessibility › Accessibility Shortcut: tick Color Filters and Reduce White Point. Triple-click the side button in the cinema to toggle them."),
+    ]
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -46,24 +65,24 @@ struct CinemaSetupView: View {
                         .font(.subheadline)
                         .foregroundStyle(.trplSecondary)
 
-                    ForEach(steps) { step in
-                        HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: step.icon)
-                                .font(.title3)
-                                .foregroundStyle(.trplRed)
-                                .frame(width: 28)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(step.title)
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-                                Text(step.detail)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.trplSecondary)
-                            }
+                    ForEach(steps, content: stepRow)
+
+                    sectionHeader("No watch")
+                    ForEach(noWatchSteps, content: stepRow)
+
+                    sectionHeader("Lock Screen")
+                    Toggle(isOn: $liveActivityEnabled) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Live Activity")
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                            Text("Shows the line on the Lock Screen and in the Dynamic Island. It also appears in the watch's Smart Stack — turn it off if it gets in the way of the watch app.")
+                                .font(.subheadline)
+                                .foregroundStyle(.trplSecondary)
                         }
-                        .accessibilityElement(children: .combine)
                     }
+                    .tint(.trplRed)
+                    .onChange(of: liveActivityEnabled) { viewModel.refreshLiveActivity() }
                 }
                 .padding()
             }
@@ -81,6 +100,36 @@ struct CinemaSetupView: View {
     }
 }
 
+private extension CinemaSetupView {
+    func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.trplSecondary)
+            .textCase(.uppercase)
+            .padding(.top, 8)
+    }
+
+    func stepRow(_ step: Step) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: step.icon)
+                .font(.title3)
+                .foregroundStyle(.trplRed)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(step.title)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Text(step.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.trplSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #Preview {
     CinemaSetupView()
+        .environmentObject(MovieSearchViewModel(liveActivity: NoLiveActivities()))
 }

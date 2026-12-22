@@ -40,6 +40,7 @@ final class MovieSearchViewModel: ObservableObject {
         didSet {
             persist()
             scheduleAutoEnd()
+            liveActivity.sync(state.active)
         }
     }
     var activeSession: ActiveMovie? { state.active }
@@ -51,6 +52,7 @@ final class MovieSearchViewModel: ObservableObject {
     private let service: MovieProviding
     private let watch: WatchConnectivityService
     private let store: SessionStoring
+    private let liveActivity: LiveActivityManaging
     private var searchTask: Task<Void, Never>?
     private var autoEndTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
@@ -59,12 +61,14 @@ final class MovieSearchViewModel: ObservableObject {
     /// they're created on the main actor.
     init(service: MovieProviding? = nil,
          watch: WatchConnectivityService? = nil,
-         store: SessionStoring? = nil) {
+         store: SessionStoring? = nil,
+         liveActivity: LiveActivityManaging? = nil) {
         self.service = service ?? TMDBService()
         let watch = watch ?? WatchConnectivityService.shared
         let store = store ?? UserDefaultsSessionStore()
         self.watch = watch
         self.store = store
+        self.liveActivity = liveActivity ?? LiveActivityService()
 
         let record = store.load()
         state = record.state
@@ -133,6 +137,7 @@ final class MovieSearchViewModel: ObservableObject {
             let tmdb = try await service.movieDetails(id: movie.id)
             var enriched = movie
             enriched.runtime = tmdb.runtime ?? movie.runtime
+            enriched.creditScenes = Movie(tmdb: tmdb).creditScenes
             detailedMovie = enriched
         } catch {
             detailsFailed = true
@@ -172,6 +177,13 @@ final class MovieSearchViewModel: ObservableObject {
         publish()
     }
 
+    /// Pause or resume the active movie. The watch line freezes with it.
+    func togglePause(now: Date = Date()) {
+        guard let active = state.active else { return }
+        state.active = active.isPaused ? active.resumed(now: now) : active.paused(now: now)
+        publish()
+    }
+
     func endSession(now: Date = Date()) {
         state.end(at: now)
         activeMovie = nil
@@ -184,6 +196,11 @@ final class MovieSearchViewModel: ObservableObject {
         guard state.autoEndIfNeeded(at: now) else { return }
         activeMovie = nil
         publish()
+    }
+
+    /// Re-applies the Live Activity setting (toggle changed, app foregrounded).
+    func refreshLiveActivity() {
+        liveActivity.sync(state.active)
     }
 
     // MARK: - Private
@@ -209,7 +226,7 @@ final class MovieSearchViewModel: ObservableObject {
 
     private func scheduleAutoEnd() {
         autoEndTask?.cancel()
-        guard let active = state.active else { return }
+        guard let active = state.active, !active.isPaused else { return }
         let delay = max(active.autoEndTime.timeIntervalSinceNow, 0)
         autoEndTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))

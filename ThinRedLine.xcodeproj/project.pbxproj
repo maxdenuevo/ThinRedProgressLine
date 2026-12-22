@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		503D81542FF5C964004942A8 /* ThinRedLineWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 503D814A2FF5C962004942A8 /* ThinRedLineWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		50A615B330DA1B7A00D160A1 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50A615B230DA1B7A00D160A1 /* WidgetKit.framework */; };
+		50A615B530DA1B7A00D160A1 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50A615B430DA1B7A00D160A1 /* SwiftUI.framework */; };
+		50A615C030DA1B7B00D160A1 /* ThinRedLineWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 50A615B030DA1B7A00D160A1 /* ThinRedLineWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,6 +35,13 @@
 			remoteGlobalIDString = 503D81492FF5C962004942A8;
 			remoteInfo = "ThinRedLineWatch Watch App";
 		};
+		50A615BE30DA1B7B00D160A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 501C89062F1E768C00FB01ED /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 50A615AF30DA1B7A00D160A1;
+			remoteInfo = ThinRedLineWidgetsExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -46,6 +56,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		50A615C130DA1B7B00D160A1 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				50A615C030DA1B7B00D160A1 /* ThinRedLineWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +74,9 @@
 		501C89202F1E768E00FB01ED /* ThinRedLineTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThinRedLineTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		501C892A2F1E768E00FB01ED /* ThinRedLineUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThinRedLineUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		503D814A2FF5C962004942A8 /* ThinRedLineWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ThinRedLineWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		50A615B030DA1B7A00D160A1 /* ThinRedLineWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ThinRedLineWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		50A615B230DA1B7A00D160A1 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
+		50A615B430DA1B7A00D160A1 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -63,6 +87,20 @@
 			);
 			target = 503D81492FF5C962004942A8 /* ThinRedLineWatch Watch App */;
 		};
+		50A615C430DA1B7B00D160A1 /* Exceptions for "ThinRedLineWidgets" folder in "ThinRedLineWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */;
+		};
+		50A615D030DA1C0000D160A1 /* Exceptions for "ThinRedLine" folder in "ThinRedLineWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				LiveActivity/MovieActivityAttributes.swift,
+			);
+			target = 50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -70,6 +108,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				503D81602FF5C964004942A8 /* Exceptions for "ThinRedLine" folder in "ThinRedLineWatch Watch App" target */,
+				50A615D030DA1C0000D160A1 /* Exceptions for "ThinRedLine" folder in "ThinRedLineWidgetsExtension" target */,
 			);
 			path = ThinRedLine;
 			sourceTree = "<group>";
@@ -87,6 +126,14 @@
 		503D814B2FF5C962004942A8 /* ThinRedLineWatch Watch App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "ThinRedLineWatch Watch App";
+			sourceTree = "<group>";
+		};
+		50A615B630DA1B7A00D160A1 /* ThinRedLineWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				50A615C430DA1B7B00D160A1 /* Exceptions for "ThinRedLineWidgets" folder in "ThinRedLineWidgetsExtension" target */,
+			);
+			path = ThinRedLineWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -120,6 +167,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		50A615AD30DA1B7A00D160A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				50A615B530DA1B7A00D160A1 /* SwiftUI.framework in Frameworks */,
+				50A615B330DA1B7A00D160A1 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -130,6 +186,8 @@
 				501C89232F1E768E00FB01ED /* ThinRedLineTests */,
 				501C892D2F1E768E00FB01ED /* ThinRedLineUITests */,
 				503D814B2FF5C962004942A8 /* ThinRedLineWatch Watch App */,
+				50A615B630DA1B7A00D160A1 /* ThinRedLineWidgets */,
+				50A615B130DA1B7A00D160A1 /* Frameworks */,
 				501C890F2F1E768C00FB01ED /* Products */,
 			);
 			sourceTree = "<group>";
@@ -141,8 +199,18 @@
 				501C89202F1E768E00FB01ED /* ThinRedLineTests.xctest */,
 				501C892A2F1E768E00FB01ED /* ThinRedLineUITests.xctest */,
 				503D814A2FF5C962004942A8 /* ThinRedLineWatch Watch App.app */,
+				50A615B030DA1B7A00D160A1 /* ThinRedLineWidgetsExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		50A615B130DA1B7A00D160A1 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				50A615B230DA1B7A00D160A1 /* WidgetKit.framework */,
+				50A615B430DA1B7A00D160A1 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -156,11 +224,13 @@
 				501C890B2F1E768C00FB01ED /* Frameworks */,
 				501C890C2F1E768C00FB01ED /* Resources */,
 				503D81552FF5C964004942A8 /* Embed Watch Content */,
+				50A615C130DA1B7B00D160A1 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				503D81532FF5C964004942A8 /* PBXTargetDependency */,
+				50A615BF30DA1B7B00D160A1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				501C89102F1E768C00FB01ED /* ThinRedLine */,
@@ -240,6 +310,28 @@
 			productReference = 503D814A2FF5C962004942A8 /* ThinRedLineWatch Watch App.app */;
 			productType = "com.apple.product-type.application";
 		};
+		50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 50A615C530DA1B7B00D160A1 /* Build configuration list for PBXNativeTarget "ThinRedLineWidgetsExtension" */;
+			buildPhases = (
+				50A615AC30DA1B7A00D160A1 /* Sources */,
+				50A615AD30DA1B7A00D160A1 /* Frameworks */,
+				50A615AE30DA1B7A00D160A1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				50A615B630DA1B7A00D160A1 /* ThinRedLineWidgets */,
+			);
+			name = ThinRedLineWidgetsExtension;
+			packageProductDependencies = (
+			);
+			productName = ThinRedLineWidgetsExtension;
+			productReference = 50A615B030DA1B7A00D160A1 /* ThinRedLineWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -247,7 +339,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2660;
+				LastSwiftUpdateCheck = 2730;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					501C890D2F1E768C00FB01ED = {
@@ -263,6 +355,9 @@
 					};
 					503D81492FF5C962004942A8 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					50A615AF30DA1B7A00D160A1 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -284,6 +379,7 @@
 				501C891F2F1E768E00FB01ED /* ThinRedLineTests */,
 				501C89292F1E768E00FB01ED /* ThinRedLineUITests */,
 				503D81492FF5C962004942A8 /* ThinRedLineWatch Watch App */,
+				50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -311,6 +407,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		503D81482FF5C962004942A8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50A615AE30DA1B7A00D160A1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -348,6 +451,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		50A615AC30DA1B7A00D160A1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -365,6 +475,11 @@
 			isa = PBXTargetDependency;
 			target = 503D81492FF5C962004942A8 /* ThinRedLineWatch Watch App */;
 			targetProxy = 503D81522FF5C964004942A8 /* PBXContainerItemProxy */;
+		};
+		50A615BF30DA1B7B00D160A1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */;
+			targetProxy = 50A615BE30DA1B7B00D160A1 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -495,8 +610,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -526,8 +643,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -637,6 +756,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ThinRedLineWatch;
@@ -669,6 +789,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ThinRedLineWatch;
@@ -691,6 +812,90 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Release;
+		};
+		50A615C230DA1B7B00D160A1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThinRedLineWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ThinRedLineWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maxdenuevo.ThinRedLine.ThinRedLineWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.3;
+			};
+			name = Debug;
+		};
+		50A615C330DA1B7B00D160A1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XU9BYTQNT;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThinRedLineWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ThinRedLineWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maxdenuevo.ThinRedLine.ThinRedLineWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Release;
 		};
@@ -738,6 +943,15 @@
 			buildConfigurations = (
 				503D81562FF5C964004942A8 /* Debug */,
 				503D81572FF5C964004942A8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		50A615C530DA1B7B00D160A1 /* Build configuration list for PBXNativeTarget "ThinRedLineWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				50A615C230DA1B7B00D160A1 /* Debug */,
+				50A615C330DA1B7B00D160A1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

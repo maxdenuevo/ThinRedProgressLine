@@ -32,6 +32,10 @@ nonisolated struct Movie: Identifiable, Hashable, Codable, PosterURLProvider {
     let overview: String?
     /// ISO release date from TMDB, e.g. "2024-03-01".
     let releaseDate: String?
+    /// Mid/post-credits scenes per TMDB keywords. nil until details load (and
+    /// for records saved by older builds); empty when TMDB tags none — which
+    /// doesn't prove there isn't one.
+    var creditScenes: CreditScenes?
 
     /// Four-digit release year, when known. Disambiguates remakes in lists.
     var year: String? {
@@ -66,6 +70,9 @@ extension Movie {
         self.posterPath = tmdb.posterPath
         self.overview = tmdb.overview
         self.releaseDate = tmdb.releaseDate
+        self.creditScenes = tmdb.keywords.map {
+            CreditScenes(keywordNames: $0.keywords.map(\.name))
+        }
     }
 
     /// Rebuilds a bare movie from a session payload, for when the phone has
@@ -77,6 +84,7 @@ extension Movie {
         self.posterPath = nil
         self.overview = nil
         self.releaseDate = nil
+        self.creditScenes = nil
     }
 
     /// The session payload for this movie, started `startTime`.
@@ -86,5 +94,24 @@ extension Movie {
                     durationInSeconds: durationInSeconds,
                     startTime: startTime,
                     updatedAt: now)
+    }
+}
+
+/// Which credits scenes a film has, from TMDB's community keywords
+/// `duringcreditsstinger` / `aftercreditsstinger` (matched by name, not id).
+/// TMDB has no timestamps for them.
+nonisolated struct CreditScenes: OptionSet, Codable, Hashable {
+    let rawValue: Int
+    static let during = CreditScenes(rawValue: 1 << 0)
+    static let after = CreditScenes(rawValue: 1 << 1)
+
+    init(rawValue: Int) { self.rawValue = rawValue }
+
+    init(keywordNames: [String]) {
+        let names = Set(keywordNames.map { $0.lowercased() })
+        var scenes: CreditScenes = []
+        if names.contains("duringcreditsstinger") { scenes.insert(.during) }
+        if names.contains("aftercreditsstinger") { scenes.insert(.after) }
+        self = scenes
     }
 }

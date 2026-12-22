@@ -19,6 +19,7 @@ struct NowPlayingView: View {
     @State private var isScrubbing = false
     @State private var scrubElapsed: TimeInterval = 0
     @State private var confirmReplace = false
+    @State private var showCinemaMode = false
 
     private static let startOffsets = [0, 1, 5, 10, 15]
 
@@ -29,6 +30,14 @@ struct NowPlayingView: View {
     }
 
     private var isActive: Bool { viewModel.activeSession?.id == movie.id }
+
+    /// No watch to show the line, so the phone itself is the display.
+    private var noWatch: Bool {
+        switch viewModel.watchStatus {
+        case .notPaired, .appNotInstalled, .unsupported: return true
+        default: return false
+        }
+    }
 
     private var runtimeUnknown: Bool {
         !viewModel.isLoadingDetails && current.runtime <= 0
@@ -56,6 +65,8 @@ struct NowPlayingView: View {
                             .font(.subheadline)
                             .foregroundStyle(.trplSecondary)
                     }
+
+                    creditScenesLabel
                 }
 
                 if let overview = current.overview, !overview.isEmpty, !isActive {
@@ -78,6 +89,9 @@ struct NowPlayingView: View {
         .background(Color.trplBlack.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.loadDetails(for: movie) }
+        .fullScreenCover(isPresented: $showCinemaMode) {
+            CinemaModeView()
+        }
         .confirmationDialog(
             "Replace “\(viewModel.activeMovie?.title ?? "")”?",
             isPresented: $confirmReplace,
@@ -182,7 +196,9 @@ struct NowPlayingView: View {
                 HStack {
                     Text(timeString(elapsed))
                     Spacer()
-                    if session.hasEnded(at: context.date) {
+                    if session.isPaused {
+                        Text("Paused")
+                    } else if session.hasEnded(at: context.date) {
                         Text("Ended")
                     } else {
                         Text("-" + timeString(session.durationInSeconds - elapsed))
@@ -207,10 +223,24 @@ struct NowPlayingView: View {
                 .accessibilityLabel("Elapsed time")
                 .accessibilityValue(timeString(elapsed))
 
+                Button {
+                    viewModel.togglePause()
+                } label: {
+                    Label(session.isPaused ? "Resume" : "Pause",
+                          systemImage: session.isPaused ? "play.fill" : "pause.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.bordered)
+                .tint(.trplRed)
+
                 nudgeRow
 
                 WatchStatusView(status: viewModel.watchStatus,
                                 lastDelivery: viewModel.lastDelivery)
+
+                cinemaModeButton
 
                 Button(role: .destructive) {
                     viewModel.endSession()
@@ -221,6 +251,40 @@ struct NowPlayingView: View {
                 .tint(.trplRed)
             }
             .padding(.horizontal)
+        }
+    }
+
+    /// Mid/post-credits scene tags from TMDB. Shown only when TMDB has one —
+    /// its keywords are community-maintained, so absence proves nothing.
+    @ViewBuilder
+    private var creditScenesLabel: some View {
+        if let scenes = current.creditScenes, !scenes.isEmpty {
+            let text = [
+                scenes.contains(.during) ? "Mid-credits scene" : nil,
+                scenes.contains(.after) ? "Post-credits scene" : nil,
+            ].compactMap { $0 }.joined(separator: " · ")
+            Label(text, systemImage: "sparkles")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.trplRed)
+        }
+    }
+
+    @ViewBuilder
+    private var cinemaModeButton: some View {
+        if noWatch {
+            Button { showCinemaMode = true } label: {
+                Label("No watch? Use cinema mode", systemImage: "moon.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.trplRed)
+        } else {
+            Button { showCinemaMode = true } label: {
+                Label("Cinema mode", systemImage: "moon.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.trplSecondary)
         }
     }
 
@@ -251,6 +315,10 @@ struct NowPlayingView: View {
     }
 
     private func timeString(_ seconds: TimeInterval) -> String {
+        Self.timeString(seconds)
+    }
+
+    static func timeString(_ seconds: TimeInterval) -> String {
         let total = Int(max(seconds, 0))
         let h = total / 3600, m = (total % 3600) / 60, s = total % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s)

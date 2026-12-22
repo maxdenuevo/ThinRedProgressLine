@@ -30,11 +30,13 @@ ThinRedLine/                 # iPhone app target (auto-synced)
   Theme.swift                # Color palette (trplRed/trplBlack/trplSecondary)
   Secrets.swift              # GITIGNORED — TMDB token (copy of .template)
   Secrets.swift.template     # committed placeholder
-  Models/                    # Movie, ActiveMovie (+WCKey, SessionPayload, SessionState), TMDBMovie DTOs
-  Services/                  # TMDBService, WatchConnectivityService, SessionStore (UserDefaults)
+  Models/                    # Movie (+CreditScenes), ActiveMovie (+WCKey, SessionPayload, SessionState), TMDBMovie DTOs
+  Services/                  # TMDBService, WatchConnectivityService, SessionStore (UserDefaults),
+                             # LiveActivityService (ActivityKit)
+  LiveActivity/              # MovieActivityAttributes — Live Activity contract (app + widget extension)
   ViewModels/                # MovieSearchViewModel (@MainActor ObservableObject)
   Views/                     # MovieSearchView (+NowPlayingBar, ProgressLinePreview),
-                             # NowPlayingView (+WatchStatusView), CinemaSetupView, PosterImage
+                             # NowPlayingView (+WatchStatusView), CinemaModeView, CinemaSetupView, PosterImage
   Persistence.swift          # leftover Core Data stack — UNUSED (caching deferred)
   ThinRedLine.xcdatamodeld   # leftover Item entity — UNUSED
 ThinRedLineWatch Watch App/  # watchOS target (auto-synced; folder name has spaces)
@@ -42,17 +44,23 @@ ThinRedLineWatch Watch App/  # watchOS target (auto-synced; folder name has spac
   WatchSessionManager.swift  # WCSession receive side
   ProgressLineView.swift     # the red line; self-contained, no Theme dependency
   Assets.xcassets            # wizard-generated (app icon slot)
+ThinRedLineWidgets/          # widget extension target `ThinRedLineWidgetsExtension` (auto-synced)
+  ThinRedLineWidgetsBundle.swift        # @main WidgetBundle — only the Live Activity
+  ThinRedLineWidgetsLiveActivity.swift  # Lock Screen + Dynamic Island red line
 ThinRedLineTests/            # Swift Testing
 ThinRedLineUITests/          # XCTest
 ```
 
-`ActiveMovie.swift` is the **only file shared across both targets**. It holds the
+`ActiveMovie.swift` is the **only file shared between the app and the watch**. It holds the
 Watch Connectivity payload (`ActiveMovie`), the wire format (`SessionPayload`), the
 merge rules (`SessionState`) and `WCKey`. Everything in it is `nonisolated` because
 both app targets default to main-actor isolation and these types are used from
 WCSession delegate callbacks and the test target. Its watch-target membership
 is wired via a `PBXFileSystemSynchronizedBuildFileExceptionSet` on the `ThinRedLine`
-group in `project.pbxproj` — don't remove it.
+group in `project.pbxproj` — don't remove it. Likewise
+`LiveActivity/MovieActivityAttributes.swift` is shared with the widget extension
+through a second exception set on the same group (it is self-contained and
+`nonisolated`; the extension doesn't see `ActiveMovie`).
 
 ## Architecture (MVVM + Watch Connectivity)
 
@@ -61,25 +69,38 @@ group in `project.pbxproj` — don't remove it.
   Codable so it can be persisted). `TMDBMovie` / `TMDBMovieList` are the wire DTOs
   (snake_case decoded via `keyDecodingStrategy = .convertFromSnakeCase`).
   `ActiveMovie` is the tiny watch payload (`id`, `title`, duration, `startTime`,
-  `updatedAt`) with the progress math (`progress(at:)`, `elapsed(at:)`,
-  `hasEnded(at:)`, clamped), re-anchoring (`reanchored(toElapsed:)`, `nudged(by:)`)
-  and auto-end (`shouldAutoEnd(at:)`, grace = 5 min after runtime). `SessionState`
+  `updatedAt`, optional `pausedElapsed`) with the progress math (`progress(at:)`,
+  `elapsed(at:)`, `hasEnded(at:)`, clamped), re-anchoring (`reanchored(toElapsed:)`,
+  `nudged(by:)` — a paused movie stays paused at the new spot), pause
+  (`paused(now:)`, `resumed(now:)`) and auto-end (`shouldAutoEnd(at:)`, grace = 5 min
+  after runtime; never while paused). New fields must stay Optional so older payloads
+  and persisted state still decode. `SessionState`
   holds `active` + `endedAt` and `merge(_:)` applies an incoming `SessionPayload`
   only if it is newer — the same struct is persisted and merged on both devices.
 - **TMDBService** (`MovieProviding`): async/await `URLSession` client. Endpoints:
   - `GET /search/movie?query=` — search
   - `GET /movie/now_playing` — README's "In Theatres"
-  - `GET /movie/{id}` — details, the only source of `runtime` (in minutes)
+  - `GET /movie/{id}?append_to_response=keywords` — details, the only source of
+    `runtime` (in minutes); keywords `duringcreditsstinger` / `aftercreditsstinger`
+    become `Movie.creditScenes` (matched by name; TMDB has no timestamps)
   - Base `https://api.themoviedb.org/3`; auth `Authorization: Bearer <token>`;
     poster base `https://image.tmdb.org/t/p/<size>` (e.g. `w342`, `w500`).
 - **MovieSearchViewModel** (`@MainActor`): debounced search (300ms, stale results
   kept while the next query is in flight), now-playing load, detail fetch
   (`loadDetails`, `setManualRuntime` when TMDB has no runtime), and session control
-  (`startMovie(_:startedMinutesAgo:)`, `scrub`, `nudge(by:)`, `endSession`,
-  `autoEndIfNeeded`). Persists `SessionRecord` (state + movie) through `SessionStoring`
+  (`startMovie(_:startedMinutesAgo:)`, `scrub`, `nudge(by:)`, `togglePause`,
+  `endSession`, `autoEndIfNeeded`). Pause is iPhone-only; the watch line just freezes. Persists `SessionRecord` (state + movie) through `SessionStoring`
   on every change and restores it in `init`. Mirrors `WatchConnectivityService.status`
   as `watchStatus` for the UI. Holds the `NavigationPath`. Inject a mock
-  `MovieProviding` / `InMemorySessionStore` to test.
+  `MovieProviding` / `InMemorySessionStore` / `NoLiveActivities` to test.
+- **Live Activity**: every `state` change calls `LiveActivityService.sync(state.active)`
+  (start / update / end, serialized). Lock Screen + Dynamic Island draw the line with
+  `ProgressView(timerInterval:)`, so no updates are needed while playing. Toggle:
+  `@AppStorage("liveActivityEnabled")` (default on) in `CinemaSetupView`; it also shows
+  in the watch's Smart Stack. `INFOPLIST_KEY_NSSupportsLiveActivities = YES` on the app.
+- **Cinema mode** (`CinemaModeView`): full-screen red-on-black on the phone, screen
+  brightness to 0 and restored on exit/background. Apps can't set the system white
+  point or color filters; `CinemaSetupView` explains the Accessibility Shortcut.
 - **Watch Connectivity**: both sides use **`updateApplicationContext`** (not
   `transferUserInfo`/`sendMessage`): latest-state-wins, survives relaunch via
   `receivedApplicationContext`, and collapses rapid scrubber updates. The context is

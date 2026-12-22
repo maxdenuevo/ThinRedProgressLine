@@ -232,3 +232,110 @@ struct MovieModelTests {
         #expect(Movie(active: s).runtime == 90)
     }
 }
+
+struct PauseTests {
+
+    private let start = Date(timeIntervalSince1970: 10_000)
+
+    private func playing() -> ActiveMovie {
+        ActiveMovie(id: 1, title: "P", durationInSeconds: 6_000, startTime: start, updatedAt: start)
+    }
+
+    @Test func pauseFreezesElapsed() {
+        let paused = playing().paused(now: start.addingTimeInterval(600))
+        #expect(paused.isPaused)
+        #expect(paused.elapsed(at: start.addingTimeInterval(600)) == 600)
+        #expect(paused.elapsed(at: start.addingTimeInterval(3_000)) == 600)
+        #expect(paused.updatedAt == start.addingTimeInterval(600))
+    }
+
+    @Test func resumeKeepsElapsed() {
+        let paused = playing().paused(now: start.addingTimeInterval(600))
+        let resumeAt = start.addingTimeInterval(1_800)
+        let resumed = paused.resumed(now: resumeAt)
+        #expect(!resumed.isPaused)
+        #expect(resumed.elapsed(at: resumeAt) == 600)
+        #expect(resumed.elapsed(at: resumeAt.addingTimeInterval(60)) == 660)
+        #expect(resumed.updatedAt == resumeAt)
+    }
+
+    @Test func scrubWhilePausedStaysPaused() {
+        let paused = playing().paused(now: start.addingTimeInterval(600))
+        let later = start.addingTimeInterval(900)
+        let scrubbed = paused.nudged(by: 120, now: later)
+        #expect(scrubbed.isPaused)
+        #expect(scrubbed.elapsed(at: later) == 720)
+        #expect(scrubbed.elapsed(at: later.addingTimeInterval(500)) == 720)
+        #expect(scrubbed.resumed(now: later).elapsed(at: later.addingTimeInterval(10)) == 730)
+    }
+
+    @Test func noAutoEndWhilePaused() {
+        let paused = playing().paused(now: start.addingTimeInterval(600))
+        let wayLater = start.addingTimeInterval(100_000)
+        #expect(!paused.shouldAutoEnd(at: wayLater))
+        #expect(!paused.hasEnded(at: wayLater))
+        var state = SessionState()
+        state.start(paused)
+        let ended = state.autoEndIfNeeded(at: wayLater)
+        #expect(!ended)
+    }
+
+    @Test func pausedPayloadRoundTrips() throws {
+        let paused = playing().paused(now: start.addingTimeInterval(600))
+        let decoded = try #require(SessionPayload(context: SessionPayload.active(paused).context))
+        #expect(decoded == .active(paused))
+    }
+
+    @Test func pauseWinsMergeAsNewerUpdate() {
+        var state = SessionState()
+        state.start(playing())
+        let changed = state.merge(.active(playing().paused(now: start.addingTimeInterval(60))))
+        #expect(changed)
+        #expect(state.active?.isPaused == true)
+    }
+
+    @Test func payloadWithoutPauseFieldDecodes() throws {
+        let json = #"{"id":1,"title":"Old","durationInSeconds":600,"startTime":0,"updatedAt":0}"#
+        let movie = try JSONDecoder().decode(ActiveMovie.self, from: Data(json.utf8))
+        #expect(!movie.isPaused)
+        #expect(movie.pausedElapsed == nil)
+    }
+}
+
+struct CreditScenesTests {
+
+    private func tmdb(keywords: [String]?) -> TMDBMovie {
+        TMDBMovie(id: 1, title: "A", posterPath: nil, overview: nil, runtime: 120,
+                  keywords: keywords.map { names in
+                      TMDBKeywordList(keywords: names.enumerated().map { TMDBKeyword(id: $0.offset, name: $0.element) })
+                  })
+    }
+
+    @Test func keywordsProduceCreditScenes() {
+        let both = Movie(tmdb: tmdb(keywords: ["superhero", "duringcreditsstinger", "aftercreditsstinger"]))
+        #expect(both.creditScenes == [.during, .after])
+
+        let after = Movie(tmdb: tmdb(keywords: ["AfterCreditsStinger"]))
+        #expect(after.creditScenes == [.after])
+
+        let none = Movie(tmdb: tmdb(keywords: ["superhero"]))
+        #expect(none.creditScenes?.isEmpty == true)
+
+        let unknown = Movie(tmdb: tmdb(keywords: nil))
+        #expect(unknown.creditScenes == nil)
+    }
+
+    @Test func detailsResponseDecodesKeywords() throws {
+        let json = #"{"id":1,"title":"A","runtime":140,"keywords":{"keywords":[{"id":179430,"name":"aftercreditsstinger"}]}}"#
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let dto = try decoder.decode(TMDBMovie.self, from: Data(json.utf8))
+        #expect(Movie(tmdb: dto).creditScenes == [.after])
+    }
+
+    @Test func movieSavedWithoutCreditScenesDecodes() throws {
+        let json = #"{"id":1,"title":"Old","runtime":90}"#
+        let movie = try JSONDecoder().decode(Movie.self, from: Data(json.utf8))
+        #expect(movie.creditScenes == nil)
+    }
+}

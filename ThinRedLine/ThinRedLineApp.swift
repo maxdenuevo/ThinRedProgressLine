@@ -20,7 +20,10 @@ struct ThinRedLineApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             // Timers don't fire while suspended; re-check on return.
-            if phase == .active { viewModel.autoEndIfNeeded() }
+            if phase == .active {
+                viewModel.autoEndIfNeeded()
+                viewModel.refreshLiveActivity()
+            }
         }
     }
 }

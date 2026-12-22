@@ -89,7 +89,7 @@ final class WatchSessionManager: NSObject, ObservableObject {
 
     private func scheduleAutoEnd() {
         autoEndTask?.cancel()
-        guard let active = state.active else { return }
+        guard let active = state.active, !active.isPaused else { return }
         let delay = max(active.autoEndTime.timeIntervalSinceNow, 0)
         autoEndTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))

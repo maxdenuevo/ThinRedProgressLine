@@ -29,6 +29,9 @@ nonisolated struct ActiveMovie: Codable, Equatable {
     /// When this value was last changed, on whichever device changed it. Used
     /// to decide which side's copy is authoritative.
     var updatedAt: Date
+    /// Elapsed seconds frozen at the moment of pausing; nil while playing.
+    /// Optional so payloads and persisted state from older builds still decode.
+    var pausedElapsed: TimeInterval?
 
     /// How long after the runtime ends before the session clears itself.
     static let autoEndGrace: TimeInterval = 5 * 60
@@ -37,19 +40,24 @@ nonisolated struct ActiveMovie: Codable, Equatable {
          title: String,
          durationInSeconds: TimeInterval,
          startTime: Date,
-         updatedAt: Date = Date()) {
+         updatedAt: Date = Date(),
+         pausedElapsed: TimeInterval? = nil) {
         self.id = id
         self.title = title
         self.durationInSeconds = durationInSeconds
         self.startTime = startTime
         self.updatedAt = updatedAt
+        self.pausedElapsed = pausedElapsed
     }
+
+    var isPaused: Bool { pausedElapsed != nil }
 
     // MARK: - Progress math
 
     /// Elapsed time at `date`, clamped to `0...durationInSeconds`.
     func elapsed(at date: Date) -> TimeInterval {
-        min(max(date.timeIntervalSince(startTime), 0), durationInSeconds)
+        let raw = pausedElapsed ?? date.timeIntervalSince(startTime)
+        return min(max(raw, 0), durationInSeconds)
     }
 
     /// Progress in `0...1` at `date`. Returns 0 for a non-positive duration.
@@ -60,7 +68,7 @@ nonisolated struct ActiveMovie: Codable, Equatable {
 
     /// True once `date` is at or past the end of the runtime.
     func hasEnded(at date: Date) -> Bool {
-        durationInSeconds > 0 && date.timeIntervalSince(startTime) >= durationInSeconds
+        !isPaused && durationInSeconds > 0 && date.timeIntervalSince(startTime) >= durationInSeconds
     }
 
     /// When the runtime ends.
@@ -70,7 +78,7 @@ nonisolated struct ActiveMovie: Codable, Equatable {
     var autoEndTime: Date { endTime.addingTimeInterval(Self.autoEndGrace) }
 
     func shouldAutoEnd(at date: Date) -> Bool {
-        durationInSeconds > 0 && date >= autoEndTime
+        !isPaused && durationInSeconds > 0 && date >= autoEndTime
     }
 
     // MARK: - Adjustments
@@ -81,6 +89,26 @@ nonisolated struct ActiveMovie: Codable, Equatable {
         let clamped = min(max(elapsed, 0), durationInSeconds)
         var copy = self
         copy.startTime = now.addingTimeInterval(-clamped)
+        if isPaused { copy.pausedElapsed = clamped }  // stays paused at the new spot
+        copy.updatedAt = now
+        return copy
+    }
+
+    /// A copy frozen at its elapsed time at `now`. No-op if already paused.
+    func paused(now: Date = Date()) -> ActiveMovie {
+        guard !isPaused else { return self }
+        var copy = self
+        copy.pausedElapsed = elapsed(at: now)
+        copy.updatedAt = now
+        return copy
+    }
+
+    /// A copy that resumes playing from where it was paused. No-op if playing.
+    func resumed(now: Date = Date()) -> ActiveMovie {
+        guard let pausedElapsed else { return self }
+        var copy = self
+        copy.startTime = now.addingTimeInterval(-pausedElapsed)
+        copy.pausedElapsed = nil
         copy.updatedAt = now
         return copy
     }

@@ -14,6 +14,39 @@
 			<key>orderHint</key>
 			<integer>1</integer>
 		</dict>
+		<key>ThinRedLineWidgetsExtension.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
+		</dict>
+	</dict>
+	<key>SuppressBuildableAutocreation</key>
+	<dict>
+		<key>501C890D2F1E768C00FB01ED</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>501C891F2F1E768E00FB01ED</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>501C89292F1E768E00FB01ED</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>503D81492FF5C962004942A8</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>50A615AF30DA1B7A00D160A1</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
 	</dict>
 </dict>
 </plist>

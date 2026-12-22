@@ -63,7 +63,9 @@ struct TMDBService: MovieProviding {
     }
 
     func movieDetails(id: Int) async throws -> TMDBMovie {
-        try await get(path: "/movie/\(id)")
+        // Keywords carry the mid/post-credits scene tags.
+        try await get(path: "/movie/\(id)",
+                      queryItems: [URLQueryItem(name: "append_to_response", value: "keywords")])
     }
 
     // MARK: - Request plumbing

@@ -20,20 +20,34 @@ struct TMDBMovie: Codable, Identifiable, PosterURLProvider {
     /// ISO date string, e.g. "2024-03-01". May be empty for unreleased titles.
     let releaseDate: String?
     let runtime: Int?
+    /// Only present on details requests made with `append_to_response=keywords`.
+    let keywords: TMDBKeywordList?
 
     init(id: Int,
          title: String,
          posterPath: String?,
          overview: String?,
          releaseDate: String? = nil,
-         runtime: Int?) {
+         runtime: Int?,
+         keywords: TMDBKeywordList? = nil) {
         self.id = id
         self.title = title
         self.posterPath = posterPath
         self.overview = overview
         self.releaseDate = releaseDate
         self.runtime = runtime
+        self.keywords = keywords
     }
+}
+
+/// `keywords` block of a movie details response (`{"keywords": [{id, name}]}`).
+struct TMDBKeywordList: Codable {
+    let keywords: [TMDBKeyword]
+}
+
+struct TMDBKeyword: Codable {
+    let id: Int
+    let name: String
 }
 
 /// Wrapper for the paginated list endpoints (`/search/movie`, `/movie/now_playing`).

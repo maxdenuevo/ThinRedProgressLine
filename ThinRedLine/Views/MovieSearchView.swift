@@ -226,6 +226,7 @@ struct NowPlayingBar: View {
 struct ProgressLinePreview: View {
     let session: ActiveMovie
     var height: CGFloat = 4
+    var track: Color = Color(white: 0.15)
     /// When set, overrides the live progress (used while scrubbing).
     var overrideProgress: Double? = nil
 
@@ -234,7 +235,7 @@ struct ProgressLinePreview: View {
             let progress = overrideProgress ?? session.progress(at: context.date)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Color(white: 0.15)
+                    track
                     Rectangle()
                         .fill(Color.trplRed)
                         .frame(width: geo.size.width * progress)
