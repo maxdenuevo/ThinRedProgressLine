@@ -2,19 +2,54 @@
 //  Theme.swift
 //  ThinRedLine
 //
-//  Centralized color palette per the design spec:
-//    Background  #000000   Accent (red)  #FF3B30   Text  #FFFFFF
+//  The color tokens, by lighting. Foyer is before the film: neutral grays.
+//  Sala is with the lights down: red on black, nothing else lit.
+//
+//  SHARED FILE: member of the iPhone app, the watch app and the widget
+//  extension, so the red is defined once.
 //
 
 import SwiftUI
 
+nonisolated struct Palette {
+    /// Bars, panels and posters without an image.
+    let surface: Color
+    /// Behind the line. Decorative and barely visible on purpose.
+    let track: Color
+    /// Secondary text.
+    let ink2: Color
+    /// The line: #FF3B30, the product's signature red.
+    let line = Color(hex: 0xFF3B30)
+    /// The line while the film is paused.
+    let linePaused = Color(hex: 0xB3261E)
+
+    static let foyer = Palette(surface: Color(hex: 0x141414),
+                               track: Color(hex: 0x262626),
+                               ink2: Color(hex: 0x8E8E93))
+    static let sala = Palette(surface: .black,
+                              track: Color(hex: 0x2E0B09),
+                              ink2: Color(hex: 0xE0352B))
+}
+
+extension EnvironmentValues {
+    /// Set once at the root of a screen; the watch and cinema mode use `.sala`.
+    @Entry var palette = Palette.foyer
+}
+
+nonisolated extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double(hex >> 16 & 0xFF) / 255,
+                  green: Double(hex >> 8 & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+// MARK: - Shorthands for the iPhone screens
+
 extension Color {
-    /// The product's signature red (#FF3B30) — used for the progress line and accents.
-    static let trplRed = Color(red: 1.0, green: 0x3B / 255, blue: 0x30 / 255)
-    /// Pure black background (#000000).
+    static let trplRed = Palette.foyer.line
     static let trplBlack = Color.black
-    /// Secondary / muted text (#8E8E93).
-    static let trplSecondary = Color(red: 0x8E / 255, green: 0x8E / 255, blue: 0x93 / 255)
+    static let trplSecondary = Palette.foyer.ink2
 }
 
 /// Lets the palette be used with leading-dot syntax in `foregroundStyle`, `tint`, etc.

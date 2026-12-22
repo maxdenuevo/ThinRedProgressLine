@@ -15,6 +15,17 @@ import Foundation
 import WatchConnectivity
 import os
 
+/// The part of `WCSession` this service relies on, so tests can stand in for it.
+protocol WatchSession {
+    var activationState: WCSessionActivationState { get }
+    var isPaired: Bool { get }
+    var isWatchAppInstalled: Bool { get }
+    var isReachable: Bool { get }
+    func updateApplicationContext(_ applicationContext: [String: Any]) throws
+}
+
+extension WCSession: WatchSession {}
+
 final class WatchConnectivityService: NSObject, ObservableObject {
     static let shared = WatchConnectivityService()
 
@@ -39,9 +50,22 @@ final class WatchConnectivityService: NSObject, ObservableObject {
 
     private let logger = Logger(subsystem: "com.maxdenuevo.ThinRedLine", category: "WatchConnectivity")
 
-    private override init() {
+    /// nil when Watch Connectivity isn't supported on this device.
+    private let session: WatchSession?
+    /// The latest payload that couldn't go out because the session wasn't
+    /// active yet. Sent on activation; only the newest one matters.
+    private var pending: SessionPayload?
+
+    /// For tests: uses `session` as is, without activating anything.
+    init(session: WatchSession) {
+        self.session = session
         super.init()
-        guard WCSession.isSupported() else {
+    }
+
+    private override init() {
+        session = WCSession.isSupported() ? WCSession.default : nil
+        super.init()
+        guard session != nil else {
             status = .unsupported
             return
         }
@@ -51,27 +75,35 @@ final class WatchConnectivityService: NSObject, ObservableObject {
 
     /// Publish the current session state to the watch.
     func send(_ payload: SessionPayload) {
-        let session = WCSession.default
+        guard let session else { return }
         guard session.activationState == .activated else {
-            logger.error("Tried to send before WCSession activated")
+            pending = payload
+            logger.info("WCSession not active yet; payload kept for activation")
             return
         }
+        pending = nil
         do {
             try session.updateApplicationContext(payload.context)
-            Task { @MainActor in
-                self.lastDelivery = Date()
-                self.refreshStatus(session)
-            }
+            lastDelivery = Date()
+            refreshStatus(session, clearingFailure: true)
             logger.info("Updated application context for watch")
         } catch {
             logger.error("updateApplicationContext failed: \(error.localizedDescription, privacy: .public)")
-            Task { @MainActor in self.status = .failed(error.localizedDescription) }
+            status = .failed(error.localizedDescription)
         }
     }
 
-    @MainActor
-    private func refreshStatus(_ session: WCSession) {
-        if case .failed = status { return }
+    /// Called once the session finishes activating.
+    func activationCompleted() {
+        guard let session else { return }
+        refreshStatus(session)
+        if session.activationState == .activated, let pending { send(pending) }
+    }
+
+    /// A failed send stays visible until a later one succeeds; reachability
+    /// changes alone don't clear it.
+    private func refreshStatus(_ session: WatchSession, clearingFailure: Bool = false) {
+        if case .failed = status, !clearingFailure { return }
         guard session.activationState == .activated else {
             status = .activating
             return
@@ -95,7 +127,7 @@ extension WatchConnectivityService: WCSessionDelegate {
         }
         let received = SessionPayload(context: session.receivedApplicationContext)
         Task { @MainActor in
-            self.refreshStatus(session)
+            self.activationCompleted()
             if let received { self.incoming = received }
         }
     }

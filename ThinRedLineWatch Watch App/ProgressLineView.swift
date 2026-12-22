@@ -12,15 +12,11 @@ import SwiftUI
 
 struct ProgressLineView: View {
     @EnvironmentObject private var session: WatchSessionManager
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     /// Seconds the crown has moved the line since the last commit.
     @State private var crownOffset: Double = 0
     @State private var isScrubbing = false
     @FocusState private var isFocused: Bool
-
-    /// #FF3B30 to match the iPhone app's accent.
-    private let red = Color(red: 1.0, green: 0x3B / 255, blue: 0x30 / 255)
 
     var body: some View {
         ZStack {
@@ -44,6 +40,7 @@ struct ProgressLineView: View {
                     .onAppear { isFocused = true }
             }
         }
+        .environment(\.palette, .sala)
     }
 
     private func line(for movie: ActiveMovie) -> some View {
@@ -54,22 +51,8 @@ struct ProgressLineView: View {
                 : live
             let progress = movie.durationInSeconds > 0 ? elapsed / movie.durationInSeconds : 0
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    if !isLuminanceReduced {
-                        Rectangle()
-                            .fill(red.opacity(0.18))
-                            .frame(height: 2)
-                    }
-                    Rectangle()
-                        .fill(red)
-                        .frame(width: geo.size.width * progress, height: 2)
-                }
-                .frame(maxHeight: .infinity, alignment: .center)
-            }
-            .accessibilityElement()
-            .accessibilityLabel(movie.title)
-            .accessibilityValue("\(Int((progress * 100).rounded())) percent")
+            ProgressLine(progress: progress, isPaused: movie.isPaused, label: movie.title)
+                .frame(maxHeight: .infinity)
         }
     }
 

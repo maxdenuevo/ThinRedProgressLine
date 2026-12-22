@@ -24,7 +24,9 @@ final class MovieSearchViewModel: ObservableObject {
     @Published private(set) var isSearching = false
     @Published private(set) var nowPlaying: [Movie] = []
     @Published private(set) var isLoading = false
-    @Published private(set) var nowPlayingFailed = false
+    /// Why "In Theatres" couldn't load, shown in place of the empty grid.
+    @Published private(set) var nowPlayingError: String?
+    /// Shown as an alert. Only for failures the screen has no other place for.
     @Published var errorMessage: String?
 
     // Movie detail (runtime arrives only from the details endpoint)
@@ -90,13 +92,17 @@ final class MovieSearchViewModel: ObservableObject {
 
     func loadNowPlaying() async {
         isLoading = true
-        nowPlayingFailed = false
+        nowPlayingError = nil
         defer { isLoading = false }
         do {
             nowPlaying = try await service.nowPlaying().map { Movie(tmdb: $0) }
         } catch {
-            nowPlayingFailed = true
-            errorMessage = error.localizedDescription
+            // A TMDBError (missing token, HTTP status) says more than "offline".
+            let message = (error as? TMDBError)?.localizedDescription
+                ?? "Couldn't reach TMDB. Check your connection and try again."
+            nowPlayingError = message
+            // With films already on screen (pull to refresh) there's no empty state.
+            if !nowPlaying.isEmpty { errorMessage = message }
         }
     }
 
@@ -141,7 +147,6 @@ final class MovieSearchViewModel: ObservableObject {
             detailedMovie = enriched
         } catch {
             detailsFailed = true
-            errorMessage = error.localizedDescription
         }
     }
 

@@ -27,7 +27,7 @@ for the watch target.
 ThinRedLine/                 # iPhone app target (auto-synced)
   ThinRedLineApp.swift       # @main; injects MovieSearchViewModel, forces dark mode
   ContentView.swift          # NavigationStack root: search → detail
-  Theme.swift                # Color palette (trplRed/trplBlack/trplSecondary)
+  Theme.swift                # Color tokens: Palette.foyer / .sala (+trplRed/trplBlack/trplSecondary)
   Secrets.swift              # GITIGNORED — TMDB token (copy of .template)
   Secrets.swift.template     # committed placeholder
   Models/                    # Movie (+CreditScenes), ActiveMovie (+WCKey, SessionPayload, SessionState), TMDBMovie DTOs
@@ -35,14 +35,14 @@ ThinRedLine/                 # iPhone app target (auto-synced)
                              # LiveActivityService (ActivityKit)
   LiveActivity/              # MovieActivityAttributes — Live Activity contract (app + widget extension)
   ViewModels/                # MovieSearchViewModel (@MainActor ObservableObject)
-  Views/                     # MovieSearchView (+NowPlayingBar, ProgressLinePreview),
+  Views/                     # MovieSearchView (+NowPlayingBar), ProgressLine (the line, shared with the watch),
                              # NowPlayingView (+WatchStatusView), CinemaModeView, CinemaSetupView, PosterImage
   Persistence.swift          # leftover Core Data stack — UNUSED (caching deferred)
   ThinRedLine.xcdatamodeld   # leftover Item entity — UNUSED
 ThinRedLineWatch Watch App/  # watchOS target (auto-synced; folder name has spaces)
   ThinRedLineWatchApp.swift  # @main watch app
   WatchSessionManager.swift  # WCSession receive side
-  ProgressLineView.swift     # the red line; self-contained, no Theme dependency
+  ProgressLineView.swift     # watch screen: ProgressLine + Digital Crown scrubbing
   Assets.xcassets            # wizard-generated (app icon slot)
 ThinRedLineWidgets/          # widget extension target `ThinRedLineWidgetsExtension` (auto-synced)
   ThinRedLineWidgetsBundle.swift        # @main WidgetBundle — only the Live Activity
@@ -51,16 +51,17 @@ ThinRedLineTests/            # Swift Testing
 ThinRedLineUITests/          # XCTest
 ```
 
-`ActiveMovie.swift` is the **only file shared between the app and the watch**. It holds the
+`ActiveMovie.swift`, `Theme.swift` and `Views/ProgressLine.swift` are the **files shared
+between the app and the watch**. `ActiveMovie.swift` holds the
 Watch Connectivity payload (`ActiveMovie`), the wire format (`SessionPayload`), the
 merge rules (`SessionState`) and `WCKey`. Everything in it is `nonisolated` because
 both app targets default to main-actor isolation and these types are used from
-WCSession delegate callbacks and the test target. Its watch-target membership
+WCSession delegate callbacks and the test target. Watch-target membership
 is wired via a `PBXFileSystemSynchronizedBuildFileExceptionSet` on the `ThinRedLine`
 group in `project.pbxproj` — don't remove it. Likewise
-`LiveActivity/MovieActivityAttributes.swift` is shared with the widget extension
-through a second exception set on the same group (it is self-contained and
-`nonisolated`; the extension doesn't see `ActiveMovie`).
+`LiveActivity/MovieActivityAttributes.swift` and `Theme.swift` are shared with the widget
+extension through a second exception set on the same group (the attributes file is
+self-contained and `nonisolated`; the extension doesn't see `ActiveMovie`).
 
 ## Architecture (MVVM + Watch Connectivity)
 
@@ -109,7 +110,9 @@ through a second exception set on the same group (it is self-contained and
   `merge(_:)`, and sends its own changes back — so a Digital Crown scrub on the watch
   reaches the phone and vice versa. Both sides auto-end on a timer and re-check on
   `scenePhase == .active`. The iPhone service also reports `DeliveryStatus`
-  (paired / app installed / reachable) so `WatchStatusView` can confirm delivery.
+  (paired / app installed / reachable) so `WatchStatusView` can confirm delivery. A payload
+  sent before the session activates is kept and sent on activation; a failed send stays
+  visible until a later one succeeds. Tests inject a fake `WatchSession`.
 
 ## Watch target (done)
 
@@ -163,7 +166,11 @@ throws `TMDBError.missingToken` while the placeholder value is unchanged.
 ## Design
 
 - Colors (`Theme.swift`): background black `#000000`, accent red `#FF3B30`
-  (`Color.trplRed`), text white, secondary gray `#8E8E93`.
+  (`Color.trplRed`), text white, secondary gray `#8E8E93`. `Palette` comes in two lightings,
+  read from `@Environment(\.palette)`: `.foyer` (default, neutral) and `.sala` (red on black,
+  set by the watch and `CinemaModeView`). Don't redefine colors in a target.
+- The line is always `ProgressLine`: 2 pt, straight ends, darker red (`linePaused`) while
+  paused. The widget is the exception, since only `ProgressView(timerInterval:)` self-advances.
 - App title uses Times New Roman; everything else system fonts. App forces dark mode.
 - **Keep the watch UI extremely minimal — it is just the red line.** Resist adding
   text, chrome, haptics, or notifications to the watch. The only additions are a

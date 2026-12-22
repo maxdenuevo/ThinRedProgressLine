@@ -84,6 +84,8 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Models/ActiveMovie.swift,
+				Theme.swift,
+				Views/ProgressLine.swift,
 			);
 			target = 503D81492FF5C962004942A8 /* ThinRedLineWatch Watch App */;
 		};
@@ -98,6 +100,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				LiveActivity/MovieActivityAttributes.swift,
+				Theme.swift,
 			);
 			target = 50A615AF30DA1B7A00D160A1 /* ThinRedLineWidgetsExtension */;
 		};

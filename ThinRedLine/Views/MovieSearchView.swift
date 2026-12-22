@@ -99,9 +99,8 @@ struct MovieSearchView: View {
             } else {
                 emptyState(icon: "film",
                            title: "Nothing to show",
-                           message: viewModel.nowPlayingFailed
-                               ? "Couldn't reach TMDB. Check your connection and try again."
-                               : "No films are listed as in theatres right now.") {
+                           message: viewModel.nowPlayingError
+                               ?? "No films are listed as in theatres right now.") {
                     Button("Try again") {
                         Task { await viewModel.loadNowPlaying() }
                     }
@@ -197,7 +196,10 @@ struct NowPlayingBar: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                ProgressLinePreview(session: session)
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    ProgressLine(progress: session.progress(at: context.date),
+                                 isPaused: session.isPaused)
+                }
                 HStack {
                     Text(movie.title)
                         .font(.subheadline.weight(.medium))
@@ -214,38 +216,10 @@ struct NowPlayingBar: View {
             }
             .padding(.horizontal)
             .padding(.vertical, 10)
-            .background(Color(white: 0.08))
+            .background(Palette.foyer.surface)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Now playing: \(movie.title)")
         .accessibilityHint("Opens the session")
-    }
-}
-
-/// The phone-side mirror of the watch line. Updates once a second.
-struct ProgressLinePreview: View {
-    let session: ActiveMovie
-    var height: CGFloat = 4
-    var track: Color = Color(white: 0.15)
-    /// When set, overrides the live progress (used while scrubbing).
-    var overrideProgress: Double? = nil
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let progress = overrideProgress ?? session.progress(at: context.date)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    track
-                    Rectangle()
-                        .fill(Color.trplRed)
-                        .frame(width: geo.size.width * progress)
-                }
-            }
-            .frame(height: height)
-            .clipShape(Capsule())
-            .accessibilityElement()
-            .accessibilityLabel("Progress")
-            .accessibilityValue("\(Int((progress * 100).rounded())) percent")
-        }
     }
 }

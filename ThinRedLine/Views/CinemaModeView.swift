@@ -4,9 +4,10 @@
 //
 //  The phone as the display when there's no watch (or you'd rather glance at
 //  the phone): red on pure black, screen brightness at its minimum, nothing
-//  else lit. Brightness is restored on exit and whenever the app leaves the
-//  foreground. Apps can't touch the system white point or color filters — the
-//  setup sheet explains the Accessibility Shortcut for that.
+//  else lit, and no auto-lock while it's open. Both are restored on exit and
+//  whenever the app leaves the foreground. Apps can't touch the system white
+//  point or color filters — the setup sheet explains the Accessibility
+//  Shortcut for that.
 //
 
 import SwiftUI
@@ -33,9 +34,8 @@ struct CinemaModeView: View {
                     VStack(spacing: 20) {
                         closeButton
                         Spacer()
-                        ProgressLinePreview(session: session,
-                                            height: 2,
-                                            track: Color.trplRed.opacity(0.1))
+                        ProgressLine(progress: session.progress(at: context.date),
+                                     isPaused: session.isPaused)
                         HStack {
                             Text(NowPlayingView.timeString(elapsed))
                             Spacer()
@@ -62,6 +62,7 @@ struct CinemaModeView: View {
                 }
             }
         }
+        .environment(\.palette, .sala)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 40).onEnded { value in
@@ -94,7 +95,7 @@ struct CinemaModeView: View {
         }
     }
 
-    // MARK: - Brightness
+    // MARK: - Screen
 
     /// Not filtered by activation state: restoring happens while the scene is
     /// already going inactive.
@@ -104,12 +105,14 @@ struct CinemaModeView: View {
     }
 
     private func dimScreen() {
+        UIApplication.shared.isIdleTimerDisabled = true
         guard let screen, savedBrightness == nil else { return }
         savedBrightness = screen.brightness
         screen.brightness = 0
     }
 
     private func restoreScreen() {
+        UIApplication.shared.isIdleTimerDisabled = false
         guard let saved = savedBrightness else { return }
         screen?.brightness = saved
         savedBrightness = nil

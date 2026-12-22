@@ -11,8 +11,8 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-private let red = Color(red: 1.0, green: 0x3B / 255, blue: 0x30 / 255)
-private let gray = Color(red: 0x8E / 255, green: 0x8E / 255, blue: 0x93 / 255)
+private let red = Palette.foyer.line
+private let gray = Palette.foyer.ink2
 
 struct ThinRedLineWidgetsLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -86,7 +86,7 @@ private struct RedLine: View {
             }
         }
         .progressViewStyle(.linear)
-        .tint(red)
+        .tint(state.pausedElapsed == nil ? red : Palette.foyer.linePaused)
     }
 }
 

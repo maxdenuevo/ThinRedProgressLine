@@ -162,9 +162,6 @@ struct NowPlayingView: View {
                         .monospacedDigit()
                 }
             }
-            .onChange(of: manualRuntime) { _, value in
-                viewModel.setManualRuntime(value, for: movie)
-            }
             Button("Use \(manualRuntime) min") {
                 viewModel.setManualRuntime(manualRuntime, for: movie)
             }
@@ -172,7 +169,7 @@ struct NowPlayingView: View {
             .tint(.trplRed)
         }
         .padding()
-        .background(Color(white: 0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Palette.foyer.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func start() {
@@ -190,8 +187,9 @@ struct NowPlayingView: View {
             let progress = session.durationInSeconds > 0 ? elapsed / session.durationInSeconds : 0
 
             VStack(spacing: 16) {
-                ProgressLinePreview(session: session,
-                                    overrideProgress: isScrubbing ? progress : nil)
+                ProgressLine(progress: progress,
+                             isPaused: session.isPaused,
+                             isScrubbing: isScrubbing)
 
                 HStack {
                     Text(timeString(elapsed))

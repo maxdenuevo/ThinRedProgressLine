@@ -33,7 +33,7 @@ struct PosterImage: View {
 
     private func placeholder(systemName: String) -> some View {
         ZStack {
-            Color(white: 0.12)
+            Palette.foyer.surface
             Image(systemName: systemName)
                 .font(.title2)
                 .foregroundStyle(Color.trplSecondary)
